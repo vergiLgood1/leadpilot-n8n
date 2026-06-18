@@ -16,9 +16,30 @@ Production automations should fail visibly and safely.
 
 - Invalid leads are rejected with a clear webhook response.
 - Duplicate leads are logged and do not trigger urgent notification.
-- Invalid AI JSON falls back to a conservative Warm Lead classification when enough data exists.
+- AI provider failures and invalid AI JSON fall back to a conservative score when enough data exists.
+- AI fallback responses return `accepted_with_warning` instead of pretending the entire workflow completed normally.
 - Failed Slack or Gmail actions are logged to `Audit Logs`.
 - No secrets are written to audit metadata.
+
+Example AI warning response:
+
+```json
+{
+  "status": "accepted_with_warning",
+  "lead_id": "lead_...",
+  "category": "Warm Lead",
+  "score": 55,
+  "message": "Lead saved, but one or more processing steps completed with warning.",
+  "warning": {
+    "stage": "ai_scoring",
+    "status": 429,
+    "code": "ERR_BAD_REQUEST",
+    "message": "AI provider request failed"
+  }
+}
+```
+
+The workflow should only return `accepted` when the lead was processed without warnings.
 
 ## Recommended n8n Settings
 

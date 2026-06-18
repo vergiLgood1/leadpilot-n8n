@@ -95,12 +95,12 @@ Example portfolio metric:
 
 ## Quick Start
 
-This repository ships a production-ready workflow template. After import, connect your own n8n credentials and environment variables before activating it.
+This repository ships production-ready workflow templates for self-hosted n8n and n8n Cloud. After import, connect your own n8n credentials and configuration values before activating it.
 
-1. Import `workflows/leadpilot.production.json` into n8n.
+1. Import `workflows/leadpilot.production.json` for self-hosted n8n or `workflows/leadpilot.n8n-cloud.json` for n8n Cloud.
 2. Create a Google Sheet using `docs/google-sheets-schema.md`.
 3. Configure credentials for Google Sheets, Gmail SMTP, Slack webhook, and your AI provider.
-4. Create environment variables using `.env.example` as reference.
+4. For self-hosted n8n, create environment variables using `.env.example` as reference. For n8n Cloud, replace the `REPLACE_WITH_*` placeholders inside the imported workflow.
 5. Test the webhook with `examples/hot-lead.json`.
 6. Verify the lead appears in Google Sheets, Slack receives an alert, and Gmail sends the auto-response.
 

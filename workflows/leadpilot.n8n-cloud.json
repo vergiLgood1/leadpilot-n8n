@@ -1,0 +1,1390 @@
+{
+  "name": "LeadPilot - AI Lead Scoring and Auto-Responder (n8n Cloud)",
+  "active": true,
+  "isArchived": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "connections": {
+    "Webhook - Lead Intake": {
+      "main": [
+        [
+          {
+            "node": "Code - Normalize Lead Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Normalize Lead Payload": {
+      "main": [
+        [
+          {
+            "node": "Code - Validate Required Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Validate Required Fields": {
+      "main": [
+        [
+          {
+            "node": "IF - Validation Passed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - Validation Passed": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Check Duplicate Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond - Validation Failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets - Check Duplicate Lead": {
+      "main": [
+        [
+          {
+            "node": "Code - Merge Duplicate Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Merge Duplicate Result": {
+      "main": [
+        [
+          {
+            "node": "IF - New Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF - New Lead": {
+      "main": [
+        [
+          {
+            "node": "OpenAI - AI Lead Scoring",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond - Duplicate Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Parse AI JSON and Apply Fallback": {
+      "main": [
+        [
+          {
+            "node": "Switch - Route by Lead Category",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch - Route by Lead Category": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Store Lead",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Slack - Notify Hot Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets - Store Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets - Store Lead": {
+      "main": [
+        [
+          {
+            "node": "Email - Gmail Auto Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email - Gmail Auto Response": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Audit Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets - Audit Log": {
+      "main": [
+        [
+          {
+            "node": "Respond - Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI - AI Lead Scoring": {
+      "main": [
+        [
+          {
+            "node": "Code - Parse AI JSON and Apply Fallback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack - Notify Hot Lead": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leadpilot-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook - Lead Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -3584,
+        1728
+      ],
+      "webhookId": "leadpilot-intake"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $json.body ?? $json;\nconst now = new Date().toISOString();\nconst normalize = (value) => typeof value === 'string' ? value.trim() : (value ?? '');\nconst email = normalize(body.email).toLowerCase();\nconst emailDomain = email.includes('@') ? email.split('@').pop() : '';\nconst leadId = `lead_${Date.now()}_${email.replace(/[^a-z0-9]/g, '_') || 'unknown'}`;\nconst freeDomains = ['gmail.com','yahoo.com','hotmail.com','outlook.com','icloud.com','aol.com','proton.me','protonmail.com'];\nreturn [{ json: {\n  lead_id: leadId,\n  created_at: now,\n  name: normalize(body.name),\n  email,\n  email_domain: emailDomain,\n  is_business_email: Boolean(emailDomain && !freeDomains.includes(emailDomain)),\n  company: normalize(body.company),\n  job_title: normalize(body.job_title || body.role || body.title),\n  company_size: normalize(body.company_size),\n  budget: normalize(body.budget),\n  timeline: normalize(body.timeline),\n  pain_point: normalize(body.pain_point || body.message || body.need),\n  source: normalize(body.source || 'Unknown'),\n  website: normalize(body.website),\n  raw_payload: JSON.stringify(body)\n}}];"
+      },
+      "name": "Code - Normalize Lead Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3360,
+        1728
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $json;\nconst missing = [];\nfor (const field of ['name', 'email', 'company', 'pain_point']) {\n  if (!lead[field]) missing.push(field);\n}\nconst validEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(lead.email);\nif (!validEmail) missing.push('valid_email');\nreturn [{ json: { ...lead, validation_passed: missing.length === 0, validation_errors: missing.join(', ') } }];"
+      },
+      "name": "Code - Validate Required Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3152,
+        1728
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "validation-passed",
+              "leftValue": "={{ $json.validation_passed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "IF - Validation Passed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -2928,
+        1728
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $json.email }}"
+            }
+          ]
+        },
+        "combineFilters": "AND",
+        "options": {}
+      },
+      "name": "Google Sheets - Check Duplicate Lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -2688,
+        1616
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('Code - Validate Required Fields').first().json;\nconst lookup = $json;\nconst duplicate = Boolean(lookup && lookup.email && lookup.email === lead.email);\nreturn [{ json: { ...lead, duplicate_status: duplicate ? 'duplicate' : 'new' } }];"
+      },
+      "name": "Code - Merge Duplicate Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2464,
+        1616
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "is-new-lead",
+              "leftValue": "={{ $json.duplicate_status }}",
+              "rightValue": "new",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "IF - New Lead",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        -2240,
+        1616
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = $('IF - New Lead').first().json;\nconst providerError = $json.error || null;\nlet parsed = null;\n\nfunction parseMaybeJson(value) {\n  if (!value) return null;\n  if (typeof value === 'object') return value;\n  if (typeof value !== 'string') return null;\n  try {\n    return JSON.parse(value);\n  } catch (error) {\n    const match = value.match(/{[sS]*}/);\n    if (!match) return null;\n    try {\n      return JSON.parse(match[0]);\n    } catch (innerError) {\n      return null;\n    }\n  }\n}\n\nif (!providerError) {\n  const candidates = [\n    $json.output_text,\n    $json.outputText,\n    $json.text,\n    $json.response,\n    $json.message?.content,\n    $json.choices?.[0]?.message?.content,\n    $json.output?.[0]?.content?.[0]?.text,\n  ];\n\n  for (const candidate of candidates) {\n    parsed = parseMaybeJson(candidate);\n    if (parsed && Number.isFinite(Number(parsed.score))) break;\n  }\n\n  if ((!parsed || !Number.isFinite(Number(parsed.score))) && Array.isArray($json.output)) {\n    for (const outputItem of $json.output) {\n      if (Array.isArray(outputItem.content)) {\n        for (const contentItem of outputItem.content) {\n          parsed = parseMaybeJson(contentItem.text || contentItem.value || contentItem.content);\n          if (parsed && Number.isFinite(Number(parsed.score))) break;\n        }\n      }\n      if (parsed && Number.isFinite(Number(parsed.score))) break;\n    }\n  }\n}\n\nconst fallbackScore = lead.is_business_email ? 55 : 35;\nconst scoring = parsed && Number.isFinite(Number(parsed.score)) ? parsed : {\n  score: fallbackScore,\n  category: fallbackScore >= 80 ? 'Hot Lead' : fallbackScore >= 50 ? 'Warm Lead' : 'Cold Lead',\n  summary: providerError ? 'AI scoring request failed. Fallback score was applied.' : 'AI scoring returned invalid JSON. Fallback score was applied.',\n  reasoning: 'Fallback used business email and available lead completeness signals.',\n  recommended_action: 'Review manually before follow-up.',\n  personalized_email_subject: 'Thanks for reaching out',\n  personalized_email_body: `Hi ${lead.name || 'there'}, thanks for reaching out. Our team received your request and will review it shortly.`\n};\nconst score = Math.max(1, Math.min(100, Number(scoring.score)));\nconst HOT_LEAD_THRESHOLD = 80;\nconst WARM_LEAD_THRESHOLD = 50;\nconst category = score >= HOT_LEAD_THRESHOLD ? 'Hot Lead' : score >= WARM_LEAD_THRESHOLD ? 'Warm Lead' : 'Cold Lead';\nconst warning = providerError ? {\n  stage: 'ai_scoring',\n  status: providerError.status || providerError.statusCode || null,\n  code: providerError.code || providerError.name || 'AI_PROVIDER_ERROR',\n  message: providerError.message || 'AI provider request failed'\n} : (!parsed ? {\n  stage: 'ai_scoring',\n  status: null,\n  code: 'INVALID_AI_RESPONSE',\n  message: 'AI returned invalid or empty JSON; fallback scoring was applied'\n} : null);\nreturn [{ json: {\n  ...lead,\n  score,\n  category,\n  ai_summary: scoring.summary || '',\n  ai_reasoning: scoring.reasoning || '',\n  recommended_action: scoring.recommended_action || '',\n  email_subject: scoring.personalized_email_subject || 'Thanks for reaching out',\n  email_body: scoring.personalized_email_body || `Hi ${lead.name || 'there'}, thanks for reaching out. Our team will review your request shortly.`,\n  processing_status: warning ? 'completed_with_warning' : 'completed',\n  error_message: warning ? warning.message : '',\n  warning\n}}];"
+      },
+      "name": "Code - Parse AI JSON and Apply Fallback",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1760,
+        1504
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Hot Lead",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "3aae0a78-694b-4847-b594-20da97817076"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.category }}",
+                    "rightValue": "Warm Lead",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "1a20e60f-237d-451a-981f-49128a923562"
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "name": "Switch - Route by Lead Category",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        -1520,
+        1488
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": ""
+        },
+        "sheetName": "Leads",
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Google Sheets - Store Lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -1264,
+        1568
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "fromEmail": "REPLACE_WITH_SENDER_EMAIL",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.email_subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.email_body }}",
+        "options": {
+          "replyTo": "REPLACE_WITH_REPLY_TO_EMAIL"
+        }
+      },
+      "name": "Email - Gmail Auto Response",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -1024,
+        1568
+      ],
+      "webhookId": "ce68098b-ced9-40e8-aba8-c1e92b5426ee",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+          "mode": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1,
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event_id": "={{ 'evt_' + Date.now() }}",
+            "timestamp": "={{ new Date().toISOString() }}",
+            "lead_id": "={{ $json.lead_id }}",
+            "event_type": "processing",
+            "status": "success",
+            "message": "={{ 'Lead processed as ' + $json.category }}",
+            "node_name": "Workflow",
+            "metadata": "={{ JSON.stringify({ score: $json.score, category: $json.category, duplicate_status: $json.duplicate_status }) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "event_id",
+              "displayName": "event_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event_type",
+              "displayName": "event_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node_name",
+              "displayName": "node_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "metadata",
+              "displayName": "metadata",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Google Sheets - Audit Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [
+        -800,
+        1568
+      ],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ (() => { const lead = $('Code - Parse AI JSON and Apply Fallback').first().json; return lead.warning ? { status: 'accepted_with_warning', lead_id: lead.lead_id, category: lead.category, score: lead.score, message: 'Lead saved, but one or more processing steps completed with warning.', warning: lead.warning } : { status: 'accepted', lead_id: lead.lead_id, category: lead.category, score: lead.score, message: 'Lead processed successfully.' }; })() }}",
+        "options": {}
+      },
+      "name": "Respond - Success",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -592,
+        1568
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'rejected', lead_id: $json.lead_id, message: 'Validation failed', errors: $json.validation_errors } }}",
+        "options": {}
+      },
+      "name": "Respond - Validation Failed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -2688,
+        1936
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'duplicate', lead_id: $json.lead_id, message: 'Lead already exists and was not reprocessed.' } }}",
+        "options": {}
+      },
+      "name": "Respond - Duplicate Lead",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -2000,
+        1808
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are an expert B2B sales development analyst. Score the lead from 1 to 100 using budget fit 25, timeline urgency 20, decision maker fit 20, company fit 20, pain point clarity 15. Return only valid JSON with score, category, summary, reasoning, recommended_action, personalized_email_subject, personalized_email_body. Categories: Hot Lead 80-100, Warm Lead 50-79, Cold Lead 0-49. Never invent facts."
+            },
+            {
+              "content": "={{ JSON.stringify($json) }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "maxTokens": 1000,
+          "store": false,
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          },
+          "temperature": 0.2
+        }
+      },
+      "name": "OpenAI - AI Lead Scoring",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        -2064,
+        1504
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput",
+      "notes": "Connect an OpenAI credential after importing this n8n Cloud workflow."
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "U0BBFSA7NUD",
+          "mode": "list"
+        },
+        "text": "=New Hot Lead Detected\nName: ${$json.name}\nCompany: ${$json.company}\nScore: ${$json.score}/100\nEmail: ${$json.email}\nTimeline: ${$json.timeline}\nBudget: ${$json.budget}\n\nAI Summary:\n${$json.ai_summary}\n\nRecommended Action:\n${$json.recommended_action}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "mrkdwn": true
+        }
+      },
+      "name": "Slack - Notify Hot Lead",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        -1264,
+        1328
+      ],
+      "webhookId": "20f607e7-f0b3-42f5-a50b-779a1f3ff2fc",
+      "onError": "continueRegularOutput",
+      "disabled": true,
+      "notes": "Connect a Slack OAuth credential and replace REPLACE_WITH_SLACK_CHANNEL_ID before enabling this node."
+    }
+  ],
+  "activeVersion": {
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "leadpilot-intake",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "name": "Webhook - Lead Intake",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2,
+        "position": [
+          -3584,
+          1728
+        ],
+        "webhookId": "leadpilot-intake"
+      },
+      {
+        "parameters": {
+          "jsCode": "const body = $json.body ?? $json;\nconst now = new Date().toISOString();\nconst normalize = (value) => typeof value === 'string' ? value.trim() : (value ?? '');\nconst email = normalize(body.email).toLowerCase();\nconst emailDomain = email.includes('@') ? email.split('@').pop() : '';\nconst leadId = `lead_${Date.now()}_${email.replace(/[^a-z0-9]/g, '_') || 'unknown'}`;\nconst freeDomains = ['gmail.com','yahoo.com','hotmail.com','outlook.com','icloud.com','aol.com','proton.me','protonmail.com'];\nreturn [{ json: {\n  lead_id: leadId,\n  created_at: now,\n  name: normalize(body.name),\n  email,\n  email_domain: emailDomain,\n  is_business_email: Boolean(emailDomain && !freeDomains.includes(emailDomain)),\n  company: normalize(body.company),\n  job_title: normalize(body.job_title || body.role || body.title),\n  company_size: normalize(body.company_size),\n  budget: normalize(body.budget),\n  timeline: normalize(body.timeline),\n  pain_point: normalize(body.pain_point || body.message || body.need),\n  source: normalize(body.source || 'Unknown'),\n  website: normalize(body.website),\n  raw_payload: JSON.stringify(body)\n}}];"
+        },
+        "name": "Code - Normalize Lead Payload",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -3360,
+          1728
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const lead = $json;\nconst missing = [];\nfor (const field of ['name', 'email', 'company', 'pain_point']) {\n  if (!lead[field]) missing.push(field);\n}\nconst validEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(lead.email);\nif (!validEmail) missing.push('valid_email');\nreturn [{ json: { ...lead, validation_passed: missing.length === 0, validation_errors: missing.join(', ') } }];"
+        },
+        "name": "Code - Validate Required Fields",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -3152,
+          1728
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 1
+            },
+            "conditions": [
+              {
+                "id": "validation-passed",
+                "leftValue": "={{ $json.validation_passed }}",
+                "rightValue": true,
+                "operator": {
+                  "type": "boolean",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "name": "IF - Validation Passed",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2,
+        "position": [
+          -2928,
+          1728
+        ]
+      },
+      {
+        "parameters": {
+          "documentId": {
+            "__rl": true,
+            "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+            "mode": "list"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "gid=0",
+            "mode": "list"
+          },
+          "filtersUI": {
+            "values": [
+              {
+                "lookupColumn": "email",
+                "lookupValue": "={{ $json.email }}"
+              }
+            ]
+          },
+          "combineFilters": "AND",
+          "options": {}
+        },
+        "name": "Google Sheets - Check Duplicate Lead",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4,
+        "position": [
+          -2688,
+          1616
+        ],
+        "alwaysOutputData": true,
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "jsCode": "const lead = $('Code - Validate Required Fields').first().json;\nconst lookup = $json;\nconst duplicate = Boolean(lookup && lookup.email && lookup.email === lead.email);\nreturn [{ json: { ...lead, duplicate_status: duplicate ? 'duplicate' : 'new' } }];"
+        },
+        "name": "Code - Merge Duplicate Result",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -2464,
+          1616
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 1
+            },
+            "conditions": [
+              {
+                "id": "is-new-lead",
+                "leftValue": "={{ $json.duplicate_status }}",
+                "rightValue": "new",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "name": "IF - New Lead",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2,
+        "position": [
+          -2240,
+          1616
+        ]
+      },
+      {
+        "parameters": {
+          "jsCode": "const lead = $('IF - New Lead').first().json;\nconst providerError = $json.error || null;\nlet parsed = null;\n\nfunction parseMaybeJson(value) {\n  if (!value) return null;\n  if (typeof value === 'object') return value;\n  if (typeof value !== 'string') return null;\n  try {\n    return JSON.parse(value);\n  } catch (error) {\n    const match = value.match(/{[sS]*}/);\n    if (!match) return null;\n    try {\n      return JSON.parse(match[0]);\n    } catch (innerError) {\n      return null;\n    }\n  }\n}\n\nif (!providerError) {\n  const candidates = [\n    $json.output_text,\n    $json.outputText,\n    $json.text,\n    $json.response,\n    $json.message?.content,\n    $json.choices?.[0]?.message?.content,\n    $json.output?.[0]?.content?.[0]?.text,\n  ];\n\n  for (const candidate of candidates) {\n    parsed = parseMaybeJson(candidate);\n    if (parsed && Number.isFinite(Number(parsed.score))) break;\n  }\n\n  if ((!parsed || !Number.isFinite(Number(parsed.score))) && Array.isArray($json.output)) {\n    for (const outputItem of $json.output) {\n      if (Array.isArray(outputItem.content)) {\n        for (const contentItem of outputItem.content) {\n          parsed = parseMaybeJson(contentItem.text || contentItem.value || contentItem.content);\n          if (parsed && Number.isFinite(Number(parsed.score))) break;\n        }\n      }\n      if (parsed && Number.isFinite(Number(parsed.score))) break;\n    }\n  }\n}\n\nconst fallbackScore = lead.is_business_email ? 55 : 35;\nconst scoring = parsed && Number.isFinite(Number(parsed.score)) ? parsed : {\n  score: fallbackScore,\n  category: fallbackScore >= 80 ? 'Hot Lead' : fallbackScore >= 50 ? 'Warm Lead' : 'Cold Lead',\n  summary: providerError ? 'AI scoring request failed. Fallback score was applied.' : 'AI scoring returned invalid JSON. Fallback score was applied.',\n  reasoning: 'Fallback used business email and available lead completeness signals.',\n  recommended_action: 'Review manually before follow-up.',\n  personalized_email_subject: 'Thanks for reaching out',\n  personalized_email_body: `Hi ${lead.name || 'there'}, thanks for reaching out. Our team received your request and will review it shortly.`\n};\nconst score = Math.max(1, Math.min(100, Number(scoring.score)));\nconst HOT_LEAD_THRESHOLD = 80;\nconst WARM_LEAD_THRESHOLD = 50;\nconst category = score >= HOT_LEAD_THRESHOLD ? 'Hot Lead' : score >= WARM_LEAD_THRESHOLD ? 'Warm Lead' : 'Cold Lead';\nconst warning = providerError ? {\n  stage: 'ai_scoring',\n  status: providerError.status || providerError.statusCode || null,\n  code: providerError.code || providerError.name || 'AI_PROVIDER_ERROR',\n  message: providerError.message || 'AI provider request failed'\n} : (!parsed ? {\n  stage: 'ai_scoring',\n  status: null,\n  code: 'INVALID_AI_RESPONSE',\n  message: 'AI returned invalid or empty JSON; fallback scoring was applied'\n} : null);\nreturn [{ json: {\n  ...lead,\n  score,\n  category,\n  ai_summary: scoring.summary || '',\n  ai_reasoning: scoring.reasoning || '',\n  recommended_action: scoring.recommended_action || '',\n  email_subject: scoring.personalized_email_subject || 'Thanks for reaching out',\n  email_body: scoring.personalized_email_body || `Hi ${lead.name || 'there'}, thanks for reaching out. Our team will review your request shortly.`,\n  processing_status: warning ? 'completed_with_warning' : 'completed',\n  error_message: warning ? warning.message : '',\n  warning\n}}];"
+        },
+        "name": "Code - Parse AI JSON and Apply Fallback",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -1760,
+          1504
+        ]
+      },
+      {
+        "parameters": {
+          "rules": {
+            "values": [
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 1
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.category }}",
+                      "rightValue": "Hot Lead",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "3aae0a78-694b-4847-b594-20da97817076"
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              },
+              {
+                "conditions": {
+                  "options": {
+                    "caseSensitive": true,
+                    "leftValue": "",
+                    "typeValidation": "strict",
+                    "version": 1
+                  },
+                  "conditions": [
+                    {
+                      "leftValue": "={{ $json.category }}",
+                      "rightValue": "Warm Lead",
+                      "operator": {
+                        "type": "string",
+                        "operation": "equals"
+                      },
+                      "id": "1a20e60f-237d-451a-981f-49128a923562"
+                    }
+                  ],
+                  "combinator": "and"
+                }
+              }
+            ]
+          },
+          "options": {
+            "fallbackOutput": "extra"
+          }
+        },
+        "name": "Switch - Route by Lead Category",
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3,
+        "position": [
+          -1520,
+          1488
+        ]
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+            "mode": ""
+          },
+          "sheetName": "Leads",
+          "columns": {
+            "mappingMode": "autoMapInputData",
+            "value": {},
+            "matchingColumns": [],
+            "schema": [],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "name": "Google Sheets - Store Lead",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4,
+        "position": [
+          -1264,
+          1568
+        ],
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "fromEmail": "REPLACE_WITH_SENDER_EMAIL",
+          "toEmail": "={{ $json.email }}",
+          "subject": "={{ $json.email_subject }}",
+          "emailFormat": "text",
+          "text": "={{ $json.email_body }}",
+          "options": {
+            "replyTo": "=REPLACE_WITH_SENDER_EMAIL"
+          }
+        },
+        "name": "Email - Gmail Auto Response",
+        "type": "n8n-nodes-base.emailSend",
+        "typeVersion": 2.1,
+        "position": [
+          -1024,
+          1568
+        ],
+        "webhookId": "ce68098b-ced9-40e8-aba8-c1e92b5426ee",
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "operation": "append",
+          "documentId": {
+            "__rl": true,
+            "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
+            "mode": ""
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": 1,
+            "mode": "list"
+          },
+          "columns": {
+            "mappingMode": "defineBelow",
+            "value": {
+              "event_id": "={{ 'evt_' + Date.now() }}",
+              "timestamp": "={{ new Date().toISOString() }}",
+              "lead_id": "={{ $json.lead_id }}",
+              "event_type": "processing",
+              "status": "success",
+              "message": "={{ 'Lead processed as ' + $json.category }}",
+              "node_name": "Workflow",
+              "metadata": "={{ JSON.stringify({ score: $json.score, category: $json.category, duplicate_status: $json.duplicate_status }) }}"
+            },
+            "matchingColumns": [],
+            "schema": [
+              {
+                "id": "event_id",
+                "displayName": "event_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "timestamp",
+                "displayName": "timestamp",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "lead_id",
+                "displayName": "lead_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "event_type",
+                "displayName": "event_type",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "status",
+                "displayName": "status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "message",
+                "displayName": "message",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "node_name",
+                "displayName": "node_name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "metadata",
+                "displayName": "metadata",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
+            "attemptToConvertTypes": false,
+            "convertFieldsToString": false
+          },
+          "options": {}
+        },
+        "name": "Google Sheets - Audit Log",
+        "type": "n8n-nodes-base.googleSheets",
+        "typeVersion": 4,
+        "position": [
+          -800,
+          1568
+        ],
+        "continueOnFail": true
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ (() => { const lead = $('Code - Parse AI JSON and Apply Fallback').first().json; return lead.warning ? { status: 'accepted_with_warning', lead_id: lead.lead_id, category: lead.category, score: lead.score, message: 'Lead saved, but one or more processing steps completed with warning.', warning: lead.warning } : { status: 'accepted', lead_id: lead.lead_id, category: lead.category, score: lead.score, message: 'Lead processed successfully.' }; })() }}",
+          "options": {}
+        },
+        "name": "Respond - Success",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          -592,
+          1568
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ { status: 'rejected', lead_id: $json.lead_id, message: 'Validation failed', errors: $json.validation_errors } }}",
+          "options": {}
+        },
+        "name": "Respond - Validation Failed",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          -2688,
+          1936
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ { status: 'duplicate', lead_id: $json.lead_id, message: 'Lead already exists and was not reprocessed.' } }}",
+          "options": {}
+        },
+        "name": "Respond - Duplicate Lead",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          -2000,
+          1808
+        ]
+      },
+      {
+        "parameters": {
+          "modelId": {
+            "__rl": true,
+            "mode": "id",
+            "value": "gpt-4o-mini"
+          },
+          "responses": {
+            "values": [
+              {
+                "role": "system",
+                "content": "You are an expert B2B sales development analyst. Score the lead from 1 to 100 using budget fit 25, timeline urgency 20, decision maker fit 20, company fit 20, pain point clarity 15. Return only valid JSON with score, category, summary, reasoning, recommended_action, personalized_email_subject, personalized_email_body. Categories: Hot Lead 80-100, Warm Lead 50-79, Cold Lead 0-49. Never invent facts."
+              },
+              {
+                "content": "={{ JSON.stringify($json) }}"
+              }
+            ]
+          },
+          "builtInTools": {},
+          "options": {
+            "maxTokens": 1000,
+            "store": false,
+            "textFormat": {
+              "textOptions": {
+                "type": "json_object"
+              }
+            },
+            "temperature": 0.2
+          }
+        },
+        "name": "OpenAI - AI Lead Scoring",
+        "type": "@n8n/n8n-nodes-langchain.openAi",
+        "typeVersion": 2.3,
+        "position": [
+          -2064,
+          1504
+        ],
+        "retryOnFail": true,
+        "maxTries": 2,
+        "waitBetweenTries": 2000,
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "authentication": "oAuth2",
+          "select": "user",
+          "user": {
+            "__rl": true,
+            "value": "U0BBFSA7NUD",
+            "mode": "list"
+          },
+          "text": "=New Hot Lead Detected\nName: ${$json.name}\nCompany: ${$json.company}\nScore: ${$json.score}/100\nEmail: ${$json.email}\nTimeline: ${$json.timeline}\nBudget: ${$json.budget}\n\nAI Summary:\n${$json.ai_summary}\n\nRecommended Action:\n${$json.recommended_action}",
+          "otherOptions": {
+            "includeLinkToWorkflow": false,
+            "mrkdwn": true
+          }
+        },
+        "name": "Slack - Notify Hot Lead",
+        "type": "n8n-nodes-base.slack",
+        "typeVersion": 2.5,
+        "position": [
+          -1264,
+          1328
+        ],
+        "webhookId": "20f607e7-f0b3-42f5-a50b-779a1f3ff2fc",
+        "onError": "continueRegularOutput"
+      }
+    ],
+    "connections": {
+      "Webhook - Lead Intake": {
+        "main": [
+          [
+            {
+              "node": "Code - Normalize Lead Payload",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Code - Normalize Lead Payload": {
+        "main": [
+          [
+            {
+              "node": "Code - Validate Required Fields",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Code - Validate Required Fields": {
+        "main": [
+          [
+            {
+              "node": "IF - Validation Passed",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "IF - Validation Passed": {
+        "main": [
+          [
+            {
+              "node": "Google Sheets - Check Duplicate Lead",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond - Validation Failed",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Sheets - Check Duplicate Lead": {
+        "main": [
+          [
+            {
+              "node": "Code - Merge Duplicate Result",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Code - Merge Duplicate Result": {
+        "main": [
+          [
+            {
+              "node": "IF - New Lead",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "IF - New Lead": {
+        "main": [
+          [
+            {
+              "node": "OpenAI - AI Lead Scoring",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond - Duplicate Lead",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Code - Parse AI JSON and Apply Fallback": {
+        "main": [
+          [
+            {
+              "node": "Switch - Route by Lead Category",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Switch - Route by Lead Category": {
+        "main": [
+          [
+            {
+              "node": "Google Sheets - Store Lead",
+              "type": "main",
+              "index": 0
+            },
+            {
+              "node": "Slack - Notify Hot Lead",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Google Sheets - Store Lead",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Sheets - Store Lead": {
+        "main": [
+          [
+            {
+              "node": "Email - Gmail Auto Response",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Email - Gmail Auto Response": {
+        "main": [
+          [
+            {
+              "node": "Google Sheets - Audit Log",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Google Sheets - Audit Log": {
+        "main": [
+          [
+            {
+              "node": "Respond - Success",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "OpenAI - AI Lead Scoring": {
+        "main": [
+          [
+            {
+              "node": "Code - Parse AI JSON and Apply Fallback",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Slack - Notify Hot Lead": {
+        "main": [
+          []
+        ]
+      }
+    }
+  },
+  "tags": [],
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  },
+  "parentFolderId": null,
+  "scopes": [
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "versionId": "leadpilot-n8n-cloud-v3",
+  "updatedAt": "2026-06-18T00:00:00.000Z"
+}
