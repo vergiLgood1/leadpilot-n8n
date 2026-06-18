@@ -413,14 +413,262 @@
         "documentId": {
           "__rl": true,
           "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
-          "mode": ""
+          "mode": "list"
         },
-        "sheetName": "Leads",
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list"
+        },
         "columns": {
           "mappingMode": "autoMapInputData",
           "value": {},
           "matchingColumns": [],
-          "schema": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_domain",
+              "displayName": "email_domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "is_business_email",
+              "displayName": "is_business_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job_title",
+              "displayName": "job_title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_size",
+              "displayName": "company_size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "timeline",
+              "displayName": "timeline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pain_point",
+              "displayName": "pain_point",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "website",
+              "displayName": "website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ai_summary",
+              "displayName": "ai_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ai_reasoning",
+              "displayName": "ai_reasoning",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recommended_action",
+              "displayName": "recommended_action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_subject",
+              "displayName": "email_subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_body",
+              "displayName": "email_body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "auto_response_status",
+              "displayName": "auto_response_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notification_status",
+              "displayName": "notification_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "duplicate_status",
+              "displayName": "duplicate_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processing_status",
+              "displayName": "processing_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "raw_payload",
+              "displayName": "raw_payload",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
           "attemptToConvertTypes": false,
           "convertFieldsToString": false
         },
@@ -623,7 +871,7 @@
           "values": [
             {
               "role": "system",
-              "content": "You are an expert B2B sales development analyst. Score the lead from 1 to 100 using budget fit 25, timeline urgency 20, decision maker fit 20, company fit 20, pain point clarity 15. Return only valid JSON with score, category, summary, reasoning, recommended_action, personalized_email_subject, personalized_email_body. Categories: Hot Lead 80-100, Warm Lead 50-79, Cold Lead 0-49. Never invent facts."
+              "content": "\nAnalyze the inbound lead and score sales potential from 1 to 100.\n\nScoring criteria:\n- Budget fit: 25 points\n- Timeline urgency: 20 points\n- Decision maker fit: 20 points\n- Company fit: 20 points\n- Pain point clarity: 15 points\n\nLead categories:\n- Hot Lead: 80-100\n- Warm Lead: 50-79\n- Cold Lead: 0-49\n\nSender identity:\n- Sender name: John Doe\n- Sender role: Automation Consultant\n- Sender brand/company: LeadPilot Automation\n\nLanguage rules:\n- Use English as the default language.\n- If the lead message is clearly written in another language, you may respond in that language only when it improves personalization.\n- Do not mix languages in the same email unless the lead data itself mixes languages.\n\nEmail rules:\n- Write personalized_email_subject and personalized_email_body as a complete ready-to-send email.\n- Do not mention internal score, scoring model, or lead category in the email.\n- Do not use placeholders such as [Your Name], [Company], [Role], [Link], [Calendar Link], or similar template markers.\n- Do not include fake calendar links, fake meeting links, fake phone numbers, or fake claims.\n- Always sign the email using the sender identity exactly.\n- Keep the email professional, natural, concise, and helpful.\n- Keep personalized_email_body under 140 words.\n- Use the recipient's name when available.\n- Mention the recipient company and pain point when available.\n- For Hot Leads, invite them to a short discovery call soon.\n- For Warm Leads, offer helpful context and suggest a follow-up discussion.\n- For Cold Leads, keep the response low pressure.\n\nGeneral rules:\n- Return only valid JSON.\n- Do not include markdown.\n- Do not include comments.\n- Never invent facts that are not present in the lead data.\n- If data is incomplete, reduce confidence and explain what is missing.\n\nRequired JSON structure:\n{\n  \"score\": 87,\n  \"category\": \"Hot Lead\",\n  \"summary\": \"Short sales summary.\",\n  \"reasoning\": \"Why this score was given.\",\n  \"recommended_action\": \"Next best action for the sales team.\",\n  \"personalized_email_subject\": \"Email subject\",\n  \"personalized_email_body\": \"Complete email body with no placeholders and a real sender signature.\"\n}"
             },
             {
               "content": "={{ JSON.stringify($json) }}"
@@ -664,7 +912,7 @@
           "value": "U0BBFSA7NUD",
           "mode": "list"
         },
-        "text": "=New Hot Lead Detected\nName: ${$json.name}\nCompany: ${$json.company}\nScore: ${$json.score}/100\nEmail: ${$json.email}\nTimeline: ${$json.timeline}\nBudget: ${$json.budget}\n\nAI Summary:\n${$json.ai_summary}\n\nRecommended Action:\n${$json.recommended_action}",
+        "text": "=🔥 New Hot Lead Detected\n\n👤 Name: {{ $json.name }}\n🏢 Company: {{ $json.company }}\n⭐ Score: {{ $json.score }}/100\n📧 Email: {{ $json.email }}\n⏳ Timeline: {{ $json.timeline }}\n💰 Budget: {{ $json.budget }}\n\n🧠 AI Summary\n{{ $json.ai_summary }}\n\n✅ Recommended Action\n{{ $json.recommended_action }}\n",
         "otherOptions": {
           "includeLinkToWorkflow": false,
           "mrkdwn": true
@@ -679,7 +927,6 @@
       ],
       "webhookId": "20f607e7-f0b3-42f5-a50b-779a1f3ff2fc",
       "onError": "continueRegularOutput",
-      "disabled": true,
       "notes": "Connect a Slack OAuth credential and replace REPLACE_WITH_SLACK_CHANNEL_ID before enabling this node."
     }
   ],
@@ -914,14 +1161,262 @@
           "documentId": {
             "__rl": true,
             "value": "REPLACE_WITH_GOOGLE_SHEET_ID",
-            "mode": ""
+            "mode": "list"
           },
-          "sheetName": "Leads",
+          "sheetName": {
+            "__rl": true,
+            "value": "gid=0",
+            "mode": "list"
+          },
           "columns": {
             "mappingMode": "autoMapInputData",
             "value": {},
             "matchingColumns": [],
-            "schema": [],
+            "schema": [
+              {
+                "id": "lead_id",
+                "displayName": "lead_id",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "created_at",
+                "displayName": "created_at",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "name",
+                "displayName": "name",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "email",
+                "displayName": "email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "email_domain",
+                "displayName": "email_domain",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "is_business_email",
+                "displayName": "is_business_email",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "company",
+                "displayName": "company",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "job_title",
+                "displayName": "job_title",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "company_size",
+                "displayName": "company_size",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "budget",
+                "displayName": "budget",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "timeline",
+                "displayName": "timeline",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "pain_point",
+                "displayName": "pain_point",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "source",
+                "displayName": "source",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "website",
+                "displayName": "website",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "score",
+                "displayName": "score",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "category",
+                "displayName": "category",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "ai_summary",
+                "displayName": "ai_summary",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "ai_reasoning",
+                "displayName": "ai_reasoning",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "recommended_action",
+                "displayName": "recommended_action",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "email_subject",
+                "displayName": "email_subject",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "email_body",
+                "displayName": "email_body",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "auto_response_status",
+                "displayName": "auto_response_status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "notification_status",
+                "displayName": "notification_status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "duplicate_status",
+                "displayName": "duplicate_status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "processing_status",
+                "displayName": "processing_status",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "error_message",
+                "displayName": "error_message",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              },
+              {
+                "id": "raw_payload",
+                "displayName": "raw_payload",
+                "required": false,
+                "defaultMatch": false,
+                "display": true,
+                "type": "string",
+                "canBeUsedToMatch": true
+              }
+            ],
             "attemptToConvertTypes": false,
             "convertFieldsToString": false
           },
@@ -1124,7 +1619,7 @@
             "values": [
               {
                 "role": "system",
-                "content": "You are an expert B2B sales development analyst. Score the lead from 1 to 100 using budget fit 25, timeline urgency 20, decision maker fit 20, company fit 20, pain point clarity 15. Return only valid JSON with score, category, summary, reasoning, recommended_action, personalized_email_subject, personalized_email_body. Categories: Hot Lead 80-100, Warm Lead 50-79, Cold Lead 0-49. Never invent facts."
+                "content": "\nAnalyze the inbound lead and score sales potential from 1 to 100.\n\nScoring criteria:\n- Budget fit: 25 points\n- Timeline urgency: 20 points\n- Decision maker fit: 20 points\n- Company fit: 20 points\n- Pain point clarity: 15 points\n\nLead categories:\n- Hot Lead: 80-100\n- Warm Lead: 50-79\n- Cold Lead: 0-49\n\nSender identity:\n- Sender name: John Doe\n- Sender role: Automation Consultant\n- Sender brand/company: LeadPilot Automation\n\nLanguage rules:\n- Use English as the default language.\n- If the lead message is clearly written in another language, you may respond in that language only when it improves personalization.\n- Do not mix languages in the same email unless the lead data itself mixes languages.\n\nEmail rules:\n- Write personalized_email_subject and personalized_email_body as a complete ready-to-send email.\n- Do not mention internal score, scoring model, or lead category in the email.\n- Do not use placeholders such as [Your Name], [Company], [Role], [Link], [Calendar Link], or similar template markers.\n- Do not include fake calendar links, fake meeting links, fake phone numbers, or fake claims.\n- Always sign the email using the sender identity exactly.\n- Keep the email professional, natural, concise, and helpful.\n- Keep personalized_email_body under 140 words.\n- Use the recipient's name when available.\n- Mention the recipient company and pain point when available.\n- For Hot Leads, invite them to a short discovery call soon.\n- For Warm Leads, offer helpful context and suggest a follow-up discussion.\n- For Cold Leads, keep the response low pressure.\n\nGeneral rules:\n- Return only valid JSON.\n- Do not include markdown.\n- Do not include comments.\n- Never invent facts that are not present in the lead data.\n- If data is incomplete, reduce confidence and explain what is missing.\n\nRequired JSON structure:\n{\n  \"score\": 87,\n  \"category\": \"Hot Lead\",\n  \"summary\": \"Short sales summary.\",\n  \"reasoning\": \"Why this score was given.\",\n  \"recommended_action\": \"Next best action for the sales team.\",\n  \"personalized_email_subject\": \"Email subject\",\n  \"personalized_email_body\": \"Complete email body with no placeholders and a real sender signature.\"\n}"
               },
               {
                 "content": "={{ JSON.stringify($json) }}"
@@ -1164,7 +1659,7 @@
             "value": "U0BBFSA7NUD",
             "mode": "list"
           },
-          "text": "=New Hot Lead Detected\nName: ${$json.name}\nCompany: ${$json.company}\nScore: ${$json.score}/100\nEmail: ${$json.email}\nTimeline: ${$json.timeline}\nBudget: ${$json.budget}\n\nAI Summary:\n${$json.ai_summary}\n\nRecommended Action:\n${$json.recommended_action}",
+          "text": "=🔥 New Hot Lead Detected\n\n👤 Name: {{ $json.name }}\n🏢 Company: {{ $json.company }}\n⭐ Score: {{ $json.score }}/100\n📧 Email: {{ $json.email }}\n⏳ Timeline: {{ $json.timeline }}\n💰 Budget: {{ $json.budget }}\n\n🧠 AI Summary\n{{ $json.ai_summary }}\n\n✅ Recommended Action\n{{ $json.recommended_action }}\n",
           "otherOptions": {
             "includeLinkToWorkflow": false,
             "mrkdwn": true
@@ -1385,6 +1880,6 @@
     "workflow:update"
   ],
   "canExecute": true,
-  "versionId": "leadpilot-n8n-cloud-v3",
+  "versionId": "leadpilot-n8n-cloud-pulled",
   "updatedAt": "2026-06-18T00:00:00.000Z"
 }
