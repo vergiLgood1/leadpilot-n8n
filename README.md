@@ -1,5 +1,8 @@
 # LeadPilot n8n
 
+[![GitHub issues](https://img.shields.io/github/issues/vergiLgood1/leadpilot-n8n)](https://github.com/vergiLgood1/leadpilot-n8n/issues)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Production-ready n8n automation for AI-powered B2B lead scoring, lead routing, sales notification, CRM-ready logging, and personalized auto-response.
 
 LeadPilot helps sales teams respond to qualified inbound leads in minutes instead of hours by combining structured validation, AI scoring, Slack alerts, Google Sheets logging, and Gmail-based follow-up emails.
@@ -91,6 +94,8 @@ Example portfolio metric:
 > Reduced lead response time from 24 hours to under 2 minutes while automating lead qualification and ensuring every Hot Lead is routed to sales instantly.
 
 ## Quick Start
+
+This repository ships a production-ready workflow template. After import, connect your own n8n credentials and environment variables before activating it.
 
 1. Import `workflows/leadpilot.production.json` into n8n.
 2. Create a Google Sheet using `docs/google-sheets-schema.md`.
